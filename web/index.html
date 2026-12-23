@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Real-time voice noise suppression running in your browser." />
+    <title>hush</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h2M6 5v6M9 3v10M12 6v4' stroke='%23F2A7C3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <h1 class="brand">hush</h1>
+        <span class="tagline">real-time voice noise cleaner</span>
+        <span class="model" id="model-label" role="status">loading model</span>
+      </header>
+
+      <main class="stage">
+        <div class="modes" role="tablist" aria-label="Input source">
+          <button class="mode" role="tab" id="tab-mic" aria-selected="true" aria-controls="panel-mic">microphone</button>
+          <button class="mode" role="tab" id="tab-file" aria-selected="false" aria-controls="panel-file" tabindex="-1">file</button>
+        </div>
+
+        <section class="waterfalls" aria-label="Spectrograms, input above and output below">
+          <figure class="wf" id="wf-in-box">
+            <figcaption class="wf-label">input</figcaption>
+            <canvas id="wf-in" width="480" height="128" role="img" aria-label="Spectrogram of the input signal"></canvas>
+            <div class="wf-axis" id="axis-in" aria-hidden="true"></div>
+            <p class="wf-empty" id="empty-in">waiting for audio</p>
+          </figure>
+          <figure class="wf" id="wf-out-box">
+            <figcaption class="wf-label">output</figcaption>
+            <canvas id="wf-out" width="480" height="128" role="img" aria-label="Spectrogram of the cleaned output"></canvas>
+            <div class="wf-axis" id="axis-out" aria-hidden="true"></div>
+            <p class="wf-empty" id="empty-out">waiting for audio</p>
+          </figure>
+          <div class="wf-foot">
+            <span>frequency 0 to 24 kHz</span>
+            <button class="link" id="refresh" hidden>refresh view</button>
+            <span id="span-label">last 4.8 s</span>
+          </div>
+        </section>
+
+        <div class="panels">
+        <section class="panel" id="panel-mic" role="tabpanel" aria-labelledby="tab-mic">
+          <div class="actions">
+            <button class="btn" id="mic-toggle" disabled>start microphone</button>
+            <button class="big" id="wet-toggle" aria-pressed="true" disabled>
+              <span class="big-state" id="wet-state">hush on</span>
+              <span class="big-hint">space</span>
+            </button>
+            <button class="btn" id="stage2-toggle" aria-pressed="true" disabled title="Switch the deep filter stage off to hear stage 1 alone">stage 2 on</button>
+          </div>
+          <p class="note">Use headphones. Without them the speakers feed back into the microphone. Browser echo cancellation, noise suppression and gain control are switched off so you hear hush alone.</p>
+        </section>
+
+        <section class="panel" id="panel-file" role="tabpanel" aria-labelledby="tab-file" hidden>
+          <label class="drop" id="drop" for="file-input" tabindex="0">
+            <span class="drop-main" id="drop-main">drop a wav, mp3 or m4a here</span>
+            <span class="drop-sub">or press to choose a file</span>
+            <input type="file" id="file-input" accept="audio/*,.wav,.mp3,.m4a" hidden />
+          </label>
+          <div class="player" id="player" hidden>
+            <div class="actions">
+              <button class="btn" id="play" aria-label="Play">play</button>
+              <div class="seg" role="group" aria-label="Which version to hear">
+                <button class="seg-btn" id="side-a" aria-pressed="false">original</button>
+                <button class="seg-btn" id="side-b" aria-pressed="true">cleaned</button>
+              </div>
+              <button class="btn" id="download">download wav</button>
+            </div>
+            <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Playback position" />
+            <p class="note" id="file-info"></p>
+          </div>
+        </section>
+        </div>
+
+        <p class="status" id="status" role="status" aria-live="polite">loading engine</p>
+
+        <dl class="readouts" id="readouts">
+          <div class="readout"><dt>algorithmic latency</dt><dd id="r-algo">20 ms</dd></div>
+          <div class="readout"><dt>total latency (est.)</dt><dd id="r-total">-</dd></div>
+          <div class="readout"><dt>frame time (bench)</dt><dd id="r-frame">-</dd></div>
+          <div class="readout"><dt>cpu load</dt><dd id="r-cpu">-</dd></div>
+        </dl>
+      </main>
+
+      <footer class="foot">
+        <span>mit licence</span>
+        <span>trained on noisy VCTK, cc by 4.0</span>
+        <span id="foot-engine">engine: loading</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

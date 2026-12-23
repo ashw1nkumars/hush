@@ -127,6 +127,32 @@ impl Weights {
         Ok(t)
     }
 
+    /// Serialize in the documented layout, tensors sorted by name.
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut names: Vec<&String> = self.tensors.keys().collect();
+        names.sort();
+        let mut b = MAGIC.to_vec();
+        b.extend((names.len() as u32).to_le_bytes());
+        for n in &names {
+            let t = &self.tensors[*n];
+            b.extend((n.len() as u16).to_le_bytes());
+            b.extend(n.as_bytes());
+            b.push(t.shape.len() as u8);
+            for d in &t.shape {
+                b.extend((*d as u32).to_le_bytes());
+            }
+        }
+        while !b.len().is_multiple_of(4) {
+            b.push(0);
+        }
+        for n in &names {
+            for v in &self.tensors[*n].data {
+                b.extend(v.to_le_bytes());
+            }
+        }
+        b
+    }
+
     pub fn len(&self) -> usize {
         self.tensors.len()
     }
@@ -173,6 +199,17 @@ mod tests {
             Err(WeightsError::Shape { .. })
         ));
         assert!(matches!(w.get("zz"), Err(WeightsError::Missing(_))));
+    }
+
+    #[test]
+    fn round_trips_through_bytes() {
+        let mut w = Weights::default();
+        w.insert("x", &[2, 3], vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        w.insert("long.name", &[1], vec![-7.5]);
+        let back = Weights::from_bytes(&w.to_bytes()).unwrap();
+        assert_eq!(back.len(), 2);
+        assert_eq!(back.get("x").unwrap().data, w.get("x").unwrap().data);
+        assert_eq!(back.get("long.name").unwrap().shape, vec![1]);
     }
 
     #[test]

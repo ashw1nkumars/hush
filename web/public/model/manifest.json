@@ -1,0 +1,177 @@
+{
+ "format": "hushw1",
+ "file": "weights.bin",
+ "sha256": "8932fbedbf4fe492d8d36753644e55549eae410671af0c25ae0eb7faf1390105",
+ "parameters": 1262432,
+ "model": {
+  "hidden": 256,
+  "layers": 2,
+  "gain_hidden": 128,
+  "df_hidden": 256
+ },
+ "dsp": {
+  "window": 960,
+  "hop": 480,
+  "erb_bands": 32,
+  "df_bins": 96,
+  "df_order": 5
+ },
+ "label": "smoke-test model, not fully trained",
+ "train": {
+  "steps": 440,
+  "hours": 0.1502,
+  "limit": 3000
+ },
+ "tensors": [
+  {
+   "name": "enc.0.weight",
+   "shape": [
+    256,
+    224
+   ],
+   "offset": 0
+  },
+  {
+   "name": "enc.0.bias",
+   "shape": [
+    256
+   ],
+   "offset": 57344
+  },
+  {
+   "name": "enc.2.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "offset": 57600
+  },
+  {
+   "name": "enc.2.bias",
+   "shape": [
+    256
+   ],
+   "offset": 123136
+  },
+  {
+   "name": "gru.weight_ih_l0",
+   "shape": [
+    768,
+    256
+   ],
+   "offset": 123392
+  },
+  {
+   "name": "gru.weight_hh_l0",
+   "shape": [
+    768,
+    256
+   ],
+   "offset": 320000
+  },
+  {
+   "name": "gru.bias_ih_l0",
+   "shape": [
+    768
+   ],
+   "offset": 516608
+  },
+  {
+   "name": "gru.bias_hh_l0",
+   "shape": [
+    768
+   ],
+   "offset": 517376
+  },
+  {
+   "name": "gru.weight_ih_l1",
+   "shape": [
+    768,
+    256
+   ],
+   "offset": 518144
+  },
+  {
+   "name": "gru.weight_hh_l1",
+   "shape": [
+    768,
+    256
+   ],
+   "offset": 714752
+  },
+  {
+   "name": "gru.bias_ih_l1",
+   "shape": [
+    768
+   ],
+   "offset": 911360
+  },
+  {
+   "name": "gru.bias_hh_l1",
+   "shape": [
+    768
+   ],
+   "offset": 912128
+  },
+  {
+   "name": "gain_head.0.weight",
+   "shape": [
+    128,
+    256
+   ],
+   "offset": 912896
+  },
+  {
+   "name": "gain_head.0.bias",
+   "shape": [
+    128
+   ],
+   "offset": 945664
+  },
+  {
+   "name": "gain_head.2.weight",
+   "shape": [
+    32,
+    128
+   ],
+   "offset": 945792
+  },
+  {
+   "name": "gain_head.2.bias",
+   "shape": [
+    32
+   ],
+   "offset": 949888
+  },
+  {
+   "name": "df_head.0.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "offset": 949920
+  },
+  {
+   "name": "df_head.0.bias",
+   "shape": [
+    256
+   ],
+   "offset": 1015456
+  },
+  {
+   "name": "df_head.2.weight",
+   "shape": [
+    960,
+    256
+   ],
+   "offset": 1015712
+  },
+  {
+   "name": "df_head.2.bias",
+   "shape": [
+    960
+   ],
+   "offset": 1261472
+  }
+ ]
+}
