@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-eval = ["pesq>=0.0.4", "pystoi>=0.4"]
+eval = ["pesq>=0.0.4", "pystoi>=0.4", "scipy>=1.11"]
 
 [project.scripts]
 hush = "hush.cli:main"

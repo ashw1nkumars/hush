@@ -72,6 +72,7 @@ dependencies = [
 eval = [
     { name = "pesq" },
     { name = "pystoi" },
+    { name = "scipy" },
 ]
 
 [package.dev-dependencies]
@@ -85,6 +86,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.0" },
     { name = "pesq", marker = "extra == 'eval'", specifier = ">=0.0.4" },
     { name = "pystoi", marker = "extra == 'eval'", specifier = ">=0.4" },
+    { name = "scipy", marker = "extra == 'eval'", specifier = ">=1.11" },
     { name = "soundfile", specifier = ">=0.12" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.5" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.5", index = "https://download.pytorch.org/whl/cpu" },
