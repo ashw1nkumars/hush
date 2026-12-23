@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, Sampler
 
 from hush import SAMPLE_RATE
 
@@ -240,7 +240,11 @@ def read_crop(
 
 
 class TrainDataset(Dataset):
-    """Random 3 s crops with remix augmentation. Examples depend only on (seed, epoch, index)."""
+    """Random 3 s crops with remix augmentation.
+
+    Index n_entries * epoch + i is utterance i in that epoch, so an example depends only on
+    (seed, index) and data loader workers can stay alive across epochs.
+    """
 
     def __init__(
         self,
@@ -251,19 +255,34 @@ class TrainDataset(Dataset):
         cfg: AugmentConfig = AugmentConfig(),
     ):
         self.root, self.entries, self.crop, self.seed, self.cfg = root, entries, crop, seed, cfg
-        self.epoch = 0
 
     def __len__(self) -> int:
         return len(self.entries)
 
-    def __getitem__(self, i: int) -> tuple[torch.Tensor, torch.Tensor]:
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
+        epoch, i = divmod(idx, len(self.entries))
         e = self.entries[i]
-        rng = np.random.default_rng([self.seed, self.epoch, i])
+        rng = np.random.default_rng([self.seed, epoch, i])
         clean, noisy = read_crop(
             self.root / e["clean"], self.root / e["noisy"], e["frames"], self.crop, rng
         )
         noisy, clean = augment(clean, noisy, rng, self.cfg)
         return torch.from_numpy(noisy), torch.from_numpy(clean)
+
+
+class EpochStream(Sampler):
+    """Endless shuffled indices, epoch after epoch, starting at start_sample for resume."""
+
+    def __init__(self, n: int, seed: int = 0, start_sample: int = 0):
+        self.n, self.seed, self.start = n, seed, start_sample
+
+    def __iter__(self):
+        epoch, skip = divmod(self.start, self.n)
+        while True:
+            perm = np.random.default_rng([self.seed, 1_000_003, epoch]).permutation(self.n)
+            for i in perm[skip:]:
+                yield epoch * self.n + int(i)
+            epoch, skip = epoch + 1, 0
 
 
 class ValDataset(Dataset):
