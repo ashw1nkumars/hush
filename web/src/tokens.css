@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #0a0a0b;
+  --bg-raised: #101012;
+  --line: #222226;
+  --line-strong: #3a3a41;
+  --text: #ececee;
+  --text-muted: #a3a3ac;
+  --text-faint: #8a8a93;
+  --accent: #f2a7c3;
+  --accent-ink: #1a0f14;
+  --danger: #f08a95;
+
+  --wf-0: #0b0b0d;
+  --wf-1: #2a1220;
+  --wf-2: #7b3358;
+  --wf-3: #f2a7c3;
+  --wf-4: #ffffff;
+
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+
+  --t-xs: 11px;
+  --t-sm: 12px;
+  --t-md: 14px;
+  --t-lg: 20px;
+  --t-xl: 28px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  --r-1: 2px;
+  --r-2: 4px;
+
+  --target: 44px;
+  --measure: 1040px;
+
+  --dur-s: 150ms;
+  --dur-m: 280ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}

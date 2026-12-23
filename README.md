@@ -10,3 +10,18 @@ Data: the noisy speech database of Valentini-Botinhao et al., University of Edin
 DataShare, licensed CC BY 4.0.
 
 License: MIT.
+
+## Web app
+
+![hush in the browser](docs/img/mic-desktop.png)
+
+```
+cd web
+npm ci
+npm run dev        # http://localhost:5183, builds the wasm engine first (needs the wasm32 target)
+```
+
+The microphone tab runs the denoiser in an AudioWorklet on your live input with a before and after
+spectrogram. The file tab cleans a WAV, MP3 or M4A in a Worker and lets you switch between the
+original and the cleaned version. The model in `web/public/model/` is a smoke-test model, not fully
+trained.
