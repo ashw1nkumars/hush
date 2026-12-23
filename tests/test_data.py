@@ -1,23 +1,13 @@
-import json
-
 import numpy as np
 import pytest
-import soundfile as sf
 
 from hush import SAMPLE_RATE, data
-
-RNG = np.random.default_rng(0)
+from tests.helpers import pair
 
 
 def snr_db(clean, noisy):
     noise = noisy - clean
     return 10 * np.log10(np.sum(clean**2) / np.sum(noise**2))
-
-
-def pair(n=SAMPLE_RATE, speech=0.1, noise=0.05):
-    t = np.arange(n) / SAMPLE_RATE
-    clean = (speech * np.sin(2 * np.pi * 440 * t)).astype(np.float32)
-    return clean, (clean + noise * RNG.standard_normal(n)).astype(np.float32)
 
 
 def fixed_cfg(**kw):
@@ -53,26 +43,6 @@ def test_peak_is_limited():
     assert max(np.abs(n2).max(), np.abs(c2).max()) <= 0.99 + 1e-6
 
 
-@pytest.fixture
-def root(tmp_path):
-    """A synthetic dataset laid out like the extracted archives."""
-    for split, speakers, length in [
-        ("trainset_28spk_wav", ["p226", "p287", "p230", "p231"], 2.0),
-        ("testset_wav", ["p232"], 1.0),
-    ]:
-        (tmp_path / "extracted" / f"clean_{split}").mkdir(parents=True)
-        (tmp_path / "extracted" / f"noisy_{split}").mkdir(parents=True)
-        for spk in speakers:
-            for k in range(2):
-                n = int(SAMPLE_RATE * (length + k * 2.5))
-                clean, noisy = pair(n)
-                name = f"{spk}_00{k}.wav"
-                sf.write(tmp_path / "extracted" / f"clean_{split}" / name, clean, SAMPLE_RATE)
-                sf.write(tmp_path / "extracted" / f"noisy_{split}" / name, noisy, SAMPLE_RATE)
-    (tmp_path / "manifest.json").write_text(json.dumps(data.build_manifest(tmp_path)))
-    return tmp_path
-
-
 def test_speaker_split_is_disjoint(root):
     m = data.load_manifest(root)
     train = {e["speaker"] for e in m["train"]}
@@ -101,8 +71,7 @@ def test_examples_depend_only_on_seed_epoch_index(root):
     a = data.TrainDataset(root, m["train"], seed=5)
     b = data.TrainDataset(root, m["train"], seed=5)
     assert np.array_equal(a[1][0].numpy(), b[1][0].numpy())
-    b.epoch = 1
-    assert not np.array_equal(a[1][0].numpy(), b[1][0].numpy())
+    assert not np.array_equal(a[1][0].numpy(), b[1 + len(b)][0].numpy())
 
 
 def test_checksum_mismatch_is_detected(tmp_path):
@@ -114,3 +83,12 @@ def test_checksum_mismatch_is_detected(tmp_path):
     good = data.Archive("x.zip", "id", data.sha256_file(tmp_path / "raw" / "x.zip"), 3)
     data.verify(tmp_path, (good,))
     assert (tmp_path / "CHECKSUMS").read_text().endswith("x.zip\n")
+
+
+def test_epoch_stream_covers_each_utterance_once_per_epoch_and_resumes():
+    it = iter(data.EpochStream(5, seed=1))
+    first = [next(it) for _ in range(10)]
+    assert sorted(i % 5 for i in first[:5]) == [0, 1, 2, 3, 4]
+    assert sorted(i // 5 for i in first) == [0] * 5 + [1] * 5
+    resumed = iter(data.EpochStream(5, seed=1, start_sample=7))
+    assert [next(resumed) for _ in range(3)] == first[7:10]

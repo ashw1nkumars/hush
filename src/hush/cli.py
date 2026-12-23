@@ -10,6 +10,18 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("info", help="print the fixed signal parameters")
     prep = sub.add_parser("prep", help="download, verify, extract and index the dataset")
     prep.add_argument("--data-dir", type=Path, default=None)
+    tr = sub.add_parser("train", help="train the denoiser within a wall-clock budget")
+    tr.add_argument("--name", default="run")
+    tr.add_argument("--hours", type=float, default=4.0)
+    tr.add_argument("--limit", type=int, default=None, help="use only N utterances")
+    tr.add_argument("--device", default=None, help="mps or cpu (default: mps if present)")
+    tr.add_argument("--batch-size", type=int, default=16)
+    tr.add_argument("--workers", type=int, default=4)
+    tr.add_argument("--lr", type=float, default=1e-3)
+    tr.add_argument("--ckpt-minutes", type=float, default=10.0)
+    tr.add_argument("--val-minutes", type=float, default=5.0)
+    tr.add_argument("--runs-dir", default="runs")
+    tr.add_argument("--data-dir", type=Path, default=None)
     args = parser.parse_args(argv)
     if args.command == "info":
         print(f"sample_rate={SAMPLE_RATE} window={WIN} hop={HOP} bins={N_BINS}")
@@ -17,4 +29,20 @@ def main(argv: list[str] | None = None) -> int:
         from hush import data
 
         print(data.prep(args.data_dir))
+    if args.command == "train":
+        from hush import train
+
+        cfg = train.TrainConfig(
+            name=args.name,
+            hours=args.hours,
+            limit=args.limit,
+            device=args.device,
+            batch_size=args.batch_size,
+            workers=args.workers,
+            lr=args.lr,
+            ckpt_minutes=args.ckpt_minutes,
+            val_minutes=args.val_minutes,
+            runs_dir=args.runs_dir,
+        )
+        train.train(cfg, data_dir=args.data_dir)
     return 0
