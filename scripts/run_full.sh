@@ -3,6 +3,7 @@
 # training run continues from its last checkpoint.
 #   NAME=full HOURS=4 DATA_DIR=... LIMIT=200 DEVICE=mps scripts/run_full.sh
 set -euo pipefail
+# empty arrays are expanded with the ${a[@]+...} form because macOS ships bash 3.2
 
 cd "$(dirname "$0")/.."
 NAME="${NAME:-full}"
@@ -20,21 +21,21 @@ HUSH="uv run hush"
 mkdir -p "$RUN"
 
 echo "== prep"
-$HUSH prep "${DATA_ARGS[@]}"
+$HUSH prep ${DATA_ARGS[@]+"${DATA_ARGS[@]}"}
 
 if [ -f "$RUN/done.json" ]; then
   echo "== train: already finished, skipping"
 else
   echo "== train ($HOURS h budget)"
   $HUSH train --name "$NAME" --hours "$HOURS" --runs-dir "$RUNS_DIR" \
-    "${DATA_ARGS[@]}" "${LIMIT_ARGS[@]}" "${DEVICE_ARGS[@]}"
+    ${DATA_ARGS[@]+"${DATA_ARGS[@]}"} ${LIMIT_ARGS[@]+"${LIMIT_ARGS[@]}"} ${DEVICE_ARGS[@]+"${DEVICE_ARGS[@]}"}
 fi
 
 if [ -f "$RUN/results.json" ]; then
   echo "== eval: results.json exists, skipping"
 else
   echo "== eval"
-  $HUSH eval --name "$NAME" --runs-dir "$RUNS_DIR" "${DATA_ARGS[@]}" "${LIMIT_ARGS[@]}"
+  $HUSH eval --name "$NAME" --runs-dir "$RUNS_DIR" ${DATA_ARGS[@]+"${DATA_ARGS[@]}"} ${LIMIT_ARGS[@]+"${LIMIT_ARGS[@]}"}
 fi
 
 echo "== done: $RUN/results.json"
