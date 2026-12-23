@@ -1,0 +1,12 @@
+[package]
+name = "hush-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hush-dsp = { path = "../hush-dsp" }
+hush-model = { path = "../hush-model" }

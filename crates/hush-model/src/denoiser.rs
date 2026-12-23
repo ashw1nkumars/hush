@@ -155,6 +155,16 @@ impl Denoiser {
         })
     }
 
+    /// Noisy spectrum of the frame that `process_into` handled last.
+    pub fn input_spectrum(&self) -> &[Complex] {
+        &self.spec
+    }
+
+    /// Enhanced spectrum of the same frame, before overlap-add.
+    pub fn output_spectrum(&self) -> &[Complex] {
+        &self.out_spec
+    }
+
     pub fn set_stage2(&mut self, on: bool) {
         self.stage2 = on;
     }

@@ -33,6 +33,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hush-wasm"
+version = "0.1.0"
+dependencies = [
+ "hush-dsp",
+ "hush-model",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
