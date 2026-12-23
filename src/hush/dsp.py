@@ -21,9 +21,14 @@ POWER_EPS = 1e-10
 MAG_EPS = 1e-8
 
 
-def window(dtype: torch.dtype = torch.float32) -> torch.Tensor:
+@functools.lru_cache(maxsize=8)
+def _window64() -> torch.Tensor:
     n = torch.arange(WIN, dtype=torch.float64)
-    return torch.sqrt(0.5 - 0.5 * torch.cos(2 * math.pi * n / WIN)).to(dtype)
+    return torch.sqrt(0.5 - 0.5 * torch.cos(2 * math.pi * n / WIN))
+
+
+def window(dtype: torch.dtype = torch.float32, device: torch.device | str = "cpu") -> torch.Tensor:
+    return _window64().to(device=device, dtype=dtype)
 
 
 def n_frames(length: int) -> int:
@@ -36,12 +41,12 @@ def stft(x: torch.Tensor) -> torch.Tensor:
     t = n_frames(length)
     padded = torch.nn.functional.pad(x, (HOP, t * HOP - length))
     frames = padded.unfold(-1, WIN, HOP)
-    return torch.fft.rfft(frames * window(x.dtype), dim=-1)
+    return torch.fft.rfft(frames * window(x.dtype, x.device), dim=-1)
 
 
 def istft(spec: torch.Tensor, length: int) -> torch.Tensor:
     """(..., T, N_BINS) complex -> (..., length) real."""
-    frames = torch.fft.irfft(spec, n=WIN, dim=-1) * window(frames_dtype(spec))
+    frames = torch.fft.irfft(spec, n=WIN, dim=-1) * window(frames_dtype(spec), spec.device)
     t = frames.shape[-2]
     first = frames[..., :HOP]
     second = frames[..., HOP:]
@@ -75,6 +80,7 @@ def erb_edges() -> list[int]:
     return edges
 
 
+@functools.lru_cache(maxsize=4)
 def erb_pool_matrix(dtype: torch.dtype = torch.float32) -> torch.Tensor:
     """(N_BINS, N_ERB) averaging matrix: mean power over the bins of each band."""
     edges = erb_edges()
@@ -84,6 +90,7 @@ def erb_pool_matrix(dtype: torch.dtype = torch.float32) -> torch.Tensor:
     return m.to(dtype)
 
 
+@functools.lru_cache(maxsize=4)
 def erb_interp_matrix(dtype: torch.dtype = torch.float32) -> torch.Tensor:
     """(N_ERB, N_BINS): linear interpolation of band values between band centres."""
     edges = erb_edges()
@@ -105,7 +112,7 @@ def erb_interp_matrix(dtype: torch.dtype = torch.float32) -> torch.Tensor:
 def erb_db(spec: torch.Tensor) -> torch.Tensor:
     """(..., T, N_BINS) complex -> (..., T, N_ERB) band energies in dB."""
     power = spec.real**2 + spec.imag**2
-    pooled = power @ erb_pool_matrix(power.dtype)
+    pooled = power @ erb_pool_matrix(power.dtype).to(power.device)
     return 10 * torch.log10(pooled + POWER_EPS)
 
 
@@ -137,10 +144,10 @@ def features(spec: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     t = spec.shape[-2]
     real_dtype = frames_dtype(spec)
     db = erb_db(spec)
-    mean = ema_matrix(t, ERB_ALPHA, real_dtype) @ db
+    mean = ema_matrix(t, ERB_ALPHA, real_dtype).to(spec.device) @ db
     erb = (db - mean) / ERB_SCALE
     low = spec[..., :N_DF]
-    level = ema_matrix(t, NORM_ALPHA, real_dtype) @ low.abs()
+    level = ema_matrix(t, NORM_ALPHA, real_dtype).to(spec.device) @ low.abs()
     return erb, low / (level + MAG_EPS)
 
 
