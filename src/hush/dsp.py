@@ -56,6 +56,10 @@ def istft(spec: torch.Tensor, length: int) -> torch.Tensor:
     return out[..., HOP : HOP + length]
 
 
+def complex_of(dtype: torch.dtype) -> torch.dtype:
+    return torch.complex128 if dtype == torch.float64 else torch.complex64
+
+
 def frames_dtype(spec: torch.Tensor) -> torch.dtype:
     return torch.float64 if spec.dtype == torch.complex128 else torch.float32
 
