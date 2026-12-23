@@ -200,5 +200,8 @@ def train(
         best = v
         checkpoint(run / "best.pt", v)
     checkpoint(last, v)
+    (run / "done.json").write_text(
+        json.dumps({"step": step, "elapsed_s": elapsed, "val_loss": v, "best_val_loss": best})
+    )
     print(f"finished: {step} steps, final val {v:.4f}, best val {best:.4f}")
     return run
