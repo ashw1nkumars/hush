@@ -116,3 +116,20 @@ def test_committed_fixture_is_current():
         b = torch.tensor(stored[key], dtype=torch.float64)
         assert a.shape == b.shape
         assert torch.allclose(a, b, atol=1e-5, rtol=1e-4), key
+
+
+def test_committed_parity_fixture_is_current(tmp_path):
+    import numpy as np
+
+    from hush import fixtures
+    from hush.export import read_weights
+
+    fixtures.write_parity(tmp_path)
+    stored = fixtures.FIXTURE_DIR / "parity"
+    for name in ("full", "stage1"):
+        a = np.fromfile(tmp_path / f"expected_{name}.f32", "<f4")
+        b = np.fromfile(stored / f"expected_{name}.f32", "<f4")
+        assert a.shape == b.shape and np.allclose(a, b, atol=1e-5), name
+    new, old = read_weights(tmp_path / "weights.bin"), read_weights(stored / "weights.bin")
+    assert all(np.allclose(new[k], old[k], atol=1e-6) for k in old)
+    assert (tmp_path / "input.wav").read_bytes() == (stored / "input.wav").read_bytes()

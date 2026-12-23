@@ -18,6 +18,11 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--workers", type=int, default=4)
     ev.add_argument("--runs-dir", default="runs")
     ev.add_argument("--data-dir", type=Path, default=None)
+    ex = sub.add_parser("export", help="write weights.bin and manifest.json for the Rust engine")
+    ex.add_argument("--name", default="run")
+    ex.add_argument("--ckpt", default="best.pt")
+    ex.add_argument("--runs-dir", default="runs")
+    ex.add_argument("--out", type=Path, default=None, help="default: <run>/export")
     tr = sub.add_parser("train", help="train the denoiser within a wall-clock budget")
     tr.add_argument("--name", default="run")
     tr.add_argument("--hours", type=float, default=4.0)
@@ -60,4 +65,21 @@ def main(argv: list[str] | None = None) -> int:
         result = evaluate.evaluate(run / args.ckpt, args.data_dir, args.limit, args.workers)
         evaluate.write_results(result, run / "results.json")
         print(json.dumps(result["metrics"], indent=1))
+    if args.command == "export":
+        from hush import evaluate, export
+
+        run = Path(args.runs_dir) / args.name
+        model, ck = evaluate.load_model(run / args.ckpt)
+        cfg = json.loads((run / "config.json").read_text())["train"]
+        label = (
+            "smoke-test model, not fully trained"
+            if cfg["limit"] is not None
+            else f"trained for {ck['elapsed'] / 3600:.2f} h"
+        )
+        train = {
+            "steps": ck["step"],
+            "hours": round(ck["elapsed"] / 3600, 4),
+            "limit": cfg["limit"],
+        }
+        print(export.export_model(model, args.out or run / "export", label, train))
     return 0

@@ -1,0 +1,11 @@
+[package]
+name = "hush-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hush-dsp = { path = "../hush-dsp" }
+
+[dev-dependencies]
+hound = "3"

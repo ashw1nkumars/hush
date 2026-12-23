@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prep, train, evaluate in one resumable command. Finished stages are skipped, an interrupted
+# Prep, train, evaluate and export in one resumable command. Finished stages are skipped, an interrupted
 # training run continues from its last checkpoint.
 #   NAME=full HOURS=4 DATA_DIR=... LIMIT=200 DEVICE=mps scripts/run_full.sh
 set -euo pipefail
@@ -38,4 +38,11 @@ else
   $HUSH eval --name "$NAME" --runs-dir "$RUNS_DIR" ${DATA_ARGS[@]+"${DATA_ARGS[@]}"} ${LIMIT_ARGS[@]+"${LIMIT_ARGS[@]}"}
 fi
 
-echo "== done: $RUN/results.json"
+if [ -f "$RUN/export/weights.bin" ]; then
+  echo "== export: weights.bin exists, skipping"
+else
+  echo "== export"
+  $HUSH export --name "$NAME" --runs-dir "$RUNS_DIR"
+fi
+
+echo "== done: $RUN/results.json and $RUN/export"
