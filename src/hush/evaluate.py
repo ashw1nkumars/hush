@@ -100,7 +100,6 @@ def evaluate(
 
     return {
         "checkpoint": str(ckpt),
-        "smoke": limit is not None,
         "limit": limit,
         "n_utterances": len(entries),
         "parameters": model.n_params(),
