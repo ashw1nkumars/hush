@@ -5,7 +5,7 @@ from hush.cli import main
 def test_frame_geometry():
     assert WIN == 2 * HOP
     assert N_BINS == WIN // 2 + 1
-    assert SAMPLE_RATE * HOP // 1000 // 10 == HOP  # 10 ms hop
+    assert SAMPLE_RATE // 100 == HOP  # 10 ms hop
 
 
 def test_cli_info(capsys):
