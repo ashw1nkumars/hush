@@ -7,6 +7,7 @@ import { benchmarkEngine, type FrameCost } from "./benchmark";
 import { HOP, HushEngine, SAMPLE_RATE, compileEngine } from "./engine";
 import { MicSession } from "./mic";
 import { paletteFromTokens } from "./palette";
+import { describeModel, type Manifest } from "./modelinfo";
 import { Player } from "./player";
 import { Waterfall, axisTicks } from "./waterfall";
 import { encodeWav, mixToMono } from "./wav";
@@ -186,8 +187,8 @@ async function boot(): Promise<void> {
     state.module = engine.module;
     state.simd = engine.simd;
     state.weights = await weightsRes.arrayBuffer();
-    const manifest = manifestRes.ok ? ((await manifestRes.json()) as { label?: string; parameters?: number }) : {};
-    els.model.textContent = manifest.label || "model loaded";
+    const manifest = manifestRes.ok ? ((await manifestRes.json()) as Manifest) : {};
+    els.model.textContent = describeModel(manifest);
     const probe = new HushEngine(state.module, state.weights);
     renderAxis(probe.edges);
     probe.destroy();
@@ -300,7 +301,7 @@ async function startMic(): Promise<void> {
     clearWaterfalls();
     say(
       info.browserProcessingOff
-        ? "microphone on at 48 kHz. browser echo cancellation, noise suppression and gain control are off."
+        ? "microphone on at 48 kHz."
         : "microphone on at 48 kHz, but the browser may still apply its own processing.",
     );
     kick();
@@ -505,6 +506,17 @@ els.fileInput.addEventListener("change", () => {
   if (f) void loadFile(f);
   els.fileInput.value = "";
 });
+for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-sample]")) {
+  btn.addEventListener("click", async () => {
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}samples/${btn.dataset.sample}.wav`);
+      if (!res.ok) throw new Error(`sample not found (${res.status})`);
+      await loadFile(new File([await res.blob()], `${btn.dataset.sample}.wav`, { type: "audio/wav" }));
+    } catch (e) {
+      say(`could not load the sample: ${e instanceof Error ? e.message : String(e)}`, "error");
+    }
+  });
+}
 els.drop.addEventListener("keydown", (ev) => {
   if (ev.key === "Enter" || ev.key === " ") {
     ev.preventDefault();

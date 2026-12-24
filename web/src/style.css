@@ -477,3 +477,20 @@ input {
     transition-duration: 0.01ms !important;
   }
 }
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.samples-label {
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+}
+
+.drop[hidden] + .samples {
+  display: none;
+}
