@@ -19,7 +19,11 @@ eval = ["pesq>=0.0.4", "pystoi>=0.4", "scipy>=1.11"]
 hush = "hush.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = [
+    "matplotlib>=3.9",
+    "pytest>=8",
+    "ruff>=0.8",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -1,7 +1,7 @@
 {
  "format": "hushw1",
  "file": "weights.bin",
- "sha256": "8932fbedbf4fe492d8d36753644e55549eae410671af0c25ae0eb7faf1390105",
+ "sha256": "5d53e6e431ee22618435b138b91343d8ec807b3cb5c3b5d71fb3d1364538e657",
  "parameters": 1262432,
  "model": {
   "hidden": 256,
@@ -16,11 +16,11 @@
   "df_bins": 96,
   "df_order": 5
  },
- "label": "smoke-test model, not fully trained",
+ "label": "trained for 4.00 h",
  "train": {
-  "steps": 440,
-  "hours": 0.1502,
-  "limit": 3000
+  "steps": 26372,
+  "hours": 4.0,
+  "limit": null
  },
  "tensors": [
   {

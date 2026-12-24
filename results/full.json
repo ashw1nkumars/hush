@@ -1,0 +1,65 @@
+{
+ "checkpoint": "runs/full/best.pt",
+ "limit": null,
+ "n_utterances": 824,
+ "parameters": 1262432,
+ "train_steps": 26372,
+ "train_hours": 4.000012063749988,
+ "metrics": {
+  "noisy": {
+   "pesq_wb": 1.9667510838763227,
+   "stoi": 0.9210894342640091,
+   "si_sdr": 8.394320522271125,
+   "pesq_failed": 0
+  },
+  "stage1": {
+   "pesq_wb": 2.5368082543599955,
+   "stoi": 0.9281314688186226,
+   "si_sdr": 14.99535752384408,
+   "pesq_failed": 0
+  },
+  "full": {
+   "pesq_wb": 2.5541725102269535,
+   "stoi": 0.9281518786456745,
+   "si_sdr": 15.527513512129923,
+   "pesq_failed": 0
+  }
+ },
+ "rtf_pytorch_cpu": {
+  "batch": 0.003163387584675372,
+  "streaming_reference": 0.016541210219321315,
+  "threads": 4
+ },
+ "config": {
+  "train": {
+   "name": "full",
+   "hours": 4.0,
+   "batch_size": 16,
+   "lr": 0.001,
+   "min_lr": 1e-05,
+   "warmup_steps": 300,
+   "weight_decay": 0.01,
+   "clip": 1.0,
+   "seed": 0,
+   "ckpt_minutes": 10.0,
+   "val_minutes": 5.0,
+   "val_clips": 64,
+   "crop_seconds": 3.0,
+   "workers": 4,
+   "limit": null,
+   "device": null,
+   "runs_dir": "runs"
+  },
+  "model": {
+   "hidden": 256,
+   "layers": 2,
+   "gain_hidden": 128,
+   "df_hidden": 256
+  },
+  "loss": {
+   "mrstft": 1.0,
+   "complex": 1.0,
+   "si_sdr": 0.0
+  }
+ }
+}

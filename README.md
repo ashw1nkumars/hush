@@ -12,9 +12,10 @@ AudioWorklet, next to a before and after spectrogram you can watch.
 
 ![File mode: clean a recording and switch between original and cleaned](docs/img/file-desktop.png)
 
-Status: the code, tests and pipeline are complete. The model in this repository is a smoke-test
-model trained for minutes, not the full training run. Results for the full run are pending, and
-every number below that comes from a smoke model says so.
+Status: complete. The model in this repository is the result of the full 4 hour training run on
+the laptop (26,372 steps, 1,262,432 parameters). On the 824-utterance noisy-VCTK test set it raises
+PESQ-wb from 1.967 to 2.554 and SI-SDR from 8.39 dB to 15.53 dB, with STOI up from 0.921 to 0.928
+(see [Results](#results)). Listen to the [before and after samples](#samples).
 
 ## The problem
 
@@ -123,8 +124,8 @@ npm run dev        # http://localhost:5183, builds the wasm engine first
 Needs Node 20 and the `wasm32-unknown-unknown` Rust target. Microphone mode turns the browser's
 own echo cancellation, noise suppression and gain control off, so use headphones. File mode cleans
 a WAV, MP3 or M4A in a Worker, lets you switch between original and cleaned during playback, and
-downloads the result. `web/public/model/` holds the model the page loads; it is labelled in the
-page as a smoke-test model.
+downloads the result. `web/public/model/` holds the trained model the page loads; the page
+describes it from `manifest.json`. In file mode three noisy test recordings load with one click.
 
 ### From the command line
 
@@ -153,29 +154,56 @@ stages are skipped and an interrupted training run resumes from `runs/$NAME/last
 
 Measured on the MacBook Air M4 (24 GB): the first `hush prep` downloaded 5.3 GB in about 6 minutes
 and extracted it in under a minute; a repeat `hush prep` (checksum verification only) takes 3 s;
-training runs at about 2.3 steps per second (batch 16 of 3 s crops, MPS) when the machine is idle,
-which makes 4 hours roughly 33,000 steps (an extrapolation from a 3 minute run); evaluating all
-824 test utterances takes 36 s. The whole pipeline is therefore the training budget plus about
-2 minutes.
+evaluating all 824 test utterances takes about 36 s. The full run did 26,372 steps in the 4.0 hour
+training budget (batch 16 of 3 s crops, MPS), about 1.8 steps per second averaged over the budget,
+validation and checkpoints included. The pipeline took 7 h 06 min of wall-clock time because the
+laptop slept for about 3 h 08 min (lid closed on battery, 20:27 to 23:35). The training clock only
+counts time the machine was awake, so the model got its full 4 hours of training.
 
 ## Results
 
-All results below are from smoke-trained models. The full training run has not been done yet.
+The model was trained once for 4.0 hours on 10,802 training utterances, and the best checkpoint by
+validation loss, which was the final step, was evaluated. Validation loss fell from 0.166 at the
+first check (step 768) to 0.1421 at the final step. The training loss is logged on augmented
+random crops, so it is noisier and not directly comparable to the validation loss; the plot clips
+the first few hundred steps above 0.3.
 
-Test set, all 824 utterances, a checkpoint after a 9 minute smoke run (440 steps on 3,000 training
-utterances). PESQ is wideband on 16 kHz audio, STOI on 16 kHz, SI-SDR at 48 kHz.
+![Training and validation loss against step](docs/img/training-curve.png)
+
+Test set, all 824 utterances. PESQ is wideband on 16 kHz audio, STOI on 16 kHz, SI-SDR at 48 kHz.
+The raw numbers and the training configuration are in [results/full.json](results/full.json).
 
 | system | PESQ-wb | STOI | SI-SDR (dB) |
 |---|---|---|---|
 | noisy input | 1.967 | 0.921 | 8.39 |
-| stage 1 only | 2.309 | 0.898 | 13.06 |
-| both stages | 2.345 | 0.901 | 13.59 |
+| stage 1 only | 2.537 | 0.928 | 15.00 |
+| both stages | 2.554 | 0.928 | 15.53 |
 
-The smoke model improves PESQ and SI-SDR and lowers STOI slightly, which is what an undertrained
-mask does. It is not evidence of what the full run will reach. Pending: the same table for the full
-run, including the stage 1 versus both stages ablation on a converged model.
+Stage 1 (band gains) does most of the work. Adding the deep filter gives a further 0.017 PESQ and
+0.53 dB SI-SDR and leaves STOI unchanged to three decimals. This is one training run with one seed,
+so the size of the stage 2 gain is not a tested significance claim.
 
-Speed and size, measured on the M4:
+### Samples
+
+Three test-set utterances, chosen by a fixed rule so they are not cherry-picked: among test
+utterances shorter than 4 s, rank by input SNR (clean energy over noisy-minus-clean energy) and take
+the lowest, the median and the highest. The cleaned files are made with the shipped Rust engine
+(`hush-rt clean`, both stages) by `scripts/make_samples.py`. 16-bit mono WAV at 48 kHz.
+
+| input SNR | utterance | noisy | cleaned |
+|---|---|---|---|
+| -1.35 dB (lowest) | p257_291, 1.7 s | [noisy](docs/samples/lowest-snr-noisy.wav) | [cleaned](docs/samples/lowest-snr-cleaned.wav) |
+| 9.28 dB (median) | p257_309, 1.7 s | [noisy](docs/samples/median-snr-noisy.wav) | [cleaned](docs/samples/median-snr-cleaned.wav) |
+| 17.09 dB (highest) | p257_364, 3.2 s | [noisy](docs/samples/highest-snr-noisy.wav) | [cleaned](docs/samples/highest-snr-cleaned.wav) |
+
+All three are speaker p257, because the rule picks by SNR alone among the short test utterances.
+The noisy recordings are from the noisy VCTK database by Valentini-Botinhao et al., University of
+Edinburgh DataShare, CC BY 4.0 (see [Licence and data](#licence-and-data)); the cleaned files are
+derived from them.
+
+### Speed and size
+
+Measured on the M4:
 
 | what | measurement |
 |---|---|
@@ -184,8 +212,8 @@ Speed and size, measured on the M4:
 | wasm with SIMD, Node 20, `scripts/bench-wasm.mjs` | mean 178 us per frame, p99 476 us |
 | wasm without SIMD, same script | mean 343 us per frame, p99 966 us |
 | page benchmark, headless Chromium, main thread | about 120 us per frame |
-| PyTorch CPU, batched graph | real-time factor 0.0037 (4 threads) |
-| PyTorch CPU, frame-by-frame reference | real-time factor 0.019 (4 threads) |
+| PyTorch CPU, batched graph, full run | real-time factor 0.0032 (4 threads) |
+| PyTorch CPU, frame-by-frame reference, full run | real-time factor 0.0165 (4 threads) |
 | weights file | 5,050,212 bytes |
 | wasm binary | 83,351 bytes (SIMD), 82,455 bytes (scalar) |
 
@@ -215,7 +243,7 @@ on every pull request.
 
 ## Limitations
 
-- Trained on one benchmark: 26 speakers, English, a limited set of noise recordings. Expect it to
+- Trained on one benchmark: 26 speakers, English only, a limited set of noise recordings. Expect it to
   generalize worse to other noise types, languages and microphones than to the test set.
 - 48 kHz mono only. The page needs an AudioContext at 48 kHz.
 - Only the lowest 96 bins (4.8 kHz) get the deep filter; above that stage 1 gains apply.
@@ -223,8 +251,9 @@ on every pull request.
   Safari and Firefox behaviour are not verified. Passing a compiled WebAssembly module into an
   AudioWorklet works in Chromium; other browsers may differ.
 - With speakers instead of headphones the output feeds back into the microphone.
-- The bundled model is a smoke-test model. The loss weights, model size and learning rate were
-  chosen once and not tuned.
+- One training run, one seed. The loss weights, model size and learning rate were chosen once and
+  not tuned.
+- STOI barely moves (0.921 to 0.928); the gains are mostly in PESQ and SI-SDR.
 - PESQ and STOI are proxies. They do not replace listening tests.
 
 ## Licence and data
