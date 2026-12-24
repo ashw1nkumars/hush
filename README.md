@@ -5,7 +5,7 @@ microphone in the browser.
 
 <p align="center"><img src="docs/identity/reel.svg" alt="hush identity reel" width="100%"></p>
 
-Identity reel, also as [MP4](docs/identity/reel.mp4).
+Identity reel, also as MP4 at [1920x1080](docs/identity/reel.mp4) and [2560x1440](docs/identity/reel-2560.mp4).
 
 A small causal network cleans 10 ms frames of 48 kHz audio. It is trained and evaluated on the
 public noisy-VCTK benchmark with PESQ, STOI and SI-SDR, and it runs through an inference engine

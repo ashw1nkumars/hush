@@ -1,9 +1,10 @@
 # Identity reel
 
-`reel.svg` is the motion identity of hush: 11 scenes in 27.2 seconds, looping. It is drawn
-in code (SVG and CSS, no video, no script), so GitHub plays it inline. `reel.mp4` is the same reel
-at 2560x1440 and 30 fps for sharing, and `poster.png` is its closing frame. With reduced motion
-turned on, the SVG shows the closing frame as a still.
+`reel.svg` is the motion identity of hush: 11 scenes in 27.2 seconds, looping. It is drawn in code
+(SVG and CSS, no video, no script), so GitHub plays it inline. `reel.mp4` is the same reel at
+1920x1080 and 30 fps for sharing, `reel-2560.mp4` the same again at 2560x1440 for large and Retina
+screens, and `poster.png` is its closing frame. With reduced motion turned on, the SVG shows the
+closing frame as a still.
 
 Scenes:
 1. The `shh` mark types on, with the name `hush`.
