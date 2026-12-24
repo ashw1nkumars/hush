@@ -3,6 +3,10 @@
 Real-time speech noise suppression, trained from scratch on a laptop and running live on your
 microphone in the browser.
 
+<p align="center"><img src="docs/identity/reel.svg" alt="hush identity reel" width="100%"></p>
+
+Identity reel, also as [MP4](docs/identity/reel.mp4).
+
 A small causal network cleans 10 ms frames of 48 kHz audio. It is trained and evaluated on the
 public noisy-VCTK benchmark with PESQ, STOI and SI-SDR, and it runs through an inference engine
 written from scratch in Rust: as a native command line tool and as WebAssembly inside an
